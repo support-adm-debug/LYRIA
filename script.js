@@ -230,7 +230,7 @@ function generateResponse(userText) {
    
     // FORMATAR TODA A MEMÓRIA
 
-    if (text === "formatar") {
+    if (text === "Formatar memória") {
 
         memory = {
             categories: {
