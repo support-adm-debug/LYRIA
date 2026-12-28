@@ -289,6 +289,64 @@ if (rememberMatch) {
 }
 
 
+
+    // =====================================
+    // RECONHECIMENTO NATURAL DE INFORMAÇÕES
+    // =====================================
+
+    const naturalPatterns = [
+        {
+            regex: /(?:^|[.!?]\s*)(?:eu\s+)?(gosto de|não gosto de|nao gosto de)\s+(.+)/i,
+            category: "preferences"
+        },
+        {
+            regex: /(?:^|[.!?]\s*)(?:eu\s+)?prefiro\s+(.+)/i,
+            category: "preferences"
+        },
+        {
+            regex: /(?:^|[.!?]\s*)meu jogo favorito\s+(?:é|e)\s+(.+)/i,
+            category: "interests"
+        },
+        {
+            regex: /(?:^|[.!?]\s*)tenho interesse em\s+(.+)/i,
+            category: "interests"
+        },
+        {
+            regex: /(?:^|[.!?]\s*)me interesso por\s+(.+)/i,
+            category: "interests"
+        },
+        {
+            regex: /(?:^|[.!?]\s*)meu hobby\s+(?:é|e)\s+(.+)/i,
+            category: "interests"
+        }
+    ];
+
+    for (const pattern of naturalPatterns) {
+
+        const match = userText.match(pattern.regex);
+
+        if (match) {
+
+            const information = (
+                match[2] || match[1]
+            )
+                .trim()
+                .replace(/[.!?,]+$/, "");
+
+            if (information) {
+
+                rememberInformation(
+                    pattern.category,
+                    information
+                );
+
+                return "Entendi! Percebi essa informação sobre você e guardei na minha memória.";
+            }
+        }
+    }
+
+   
+   
 // CONSULTAR INFORMAÇÕES
 
 if (
