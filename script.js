@@ -91,6 +91,98 @@ function saveHistory() {
 }
 
 
+
+// =====================================
+// LYRIA — MEMÓRIA PERSONALIZADA
+// =====================================
+
+// Preparar categorias sem apagar dados antigos
+
+if (!memory.categories) {
+    memory.categories = {
+        preferences: [],
+        interests: [],
+        notes: []
+    };
+}
+
+function rememberInformation(category, information) {
+
+    const list = memory.categories[category];
+
+    if (!list) return false;
+
+    const item = information.trim();
+
+    if (!item) return false;
+
+    const exists = list.some(
+        saved => saved.toLowerCase() === item.toLowerCase()
+    );
+
+    if (!exists) {
+        list.push(item);
+        saveMemory();
+    }
+
+    return true;
+}
+
+
+// CONSULTAR MEMÓRIAS
+
+function getMemories(category) {
+
+    if (category && memory.categories[category]) {
+        return memory.categories[category];
+    }
+
+    return [
+        ...(memory.name ? [`Nome: ${memory.name}`] : []),
+        ...memory.categories.preferences.map(x => `Preferência: ${x}`),
+        ...memory.categories.interests.map(x => `Interesse: ${x}`),
+        ...memory.categories.notes.map(x => `Anotação: ${x}`)
+    ];
+}
+
+
+// ESQUECER INFORMAÇÕES
+
+function forgetInformation(information) {
+
+    const categories = memory.categories;
+
+    let removed = false;
+
+    for (const category of Object.keys(categories)) {
+
+        const index = categories[category].findIndex(
+            item => item.toLowerCase() === information.toLowerCase()
+        );
+
+        if (index !== -1) {
+            categories[category].splice(index, 1);
+            removed = true;
+        }
+    }
+
+    if (
+        memory.name &&
+        memory.name.toLowerCase() === information.toLowerCase()
+    ) {
+        delete memory.name;
+        removed = true;
+    }
+
+    if (removed) {
+        saveMemory();
+    }
+
+    return removed;
+}
+
+
+
 // ADICIONAR MENSAGEM
 
 function addMessage(text, sender, save = true) {
@@ -132,7 +224,88 @@ function normalizeText(text) {
 function generateResponse(userText) {
 
     const text = normalizeText(userText);
-    
+
+
+
+// =====================================
+// COMANDOS DE MEMÓRIA
+// =====================================
+
+// GUARDAR INFORMAÇÕES
+
+const rememberMatch = userText.match(
+    /(?:lembre(?:-se)? que|guarde que|anote que)\s+(.+)/i
+);
+
+if (rememberMatch) {
+
+    const information = rememberMatch[1]
+        .trim()
+        .replace(/[.!?]+$/, "");
+
+    const normalized = normalizeText(information);
+
+    let category = "notes";
+
+    if (
+        normalized.includes("gosto de") ||
+        normalized.includes("prefiro") ||
+        normalized.includes("nao gosto de")
+    ) {
+        category = "preferences";
+    } else if (
+        normalized.includes("me interesso por") ||
+        normalized.includes("meu jogo favorito") ||
+        normalized.includes("meu hobby") ||
+        normalized.includes("tenho interesse em")
+    ) {
+        category = "interests";
+    }
+
+    rememberInformation(category, information);
+
+    return `Entendido! Guardei essa informação na minha memória: "${information}".`;
+}
+
+
+// CONSULTAR INFORMAÇÕES
+
+if (
+    text.includes("o que voce lembra sobre mim") ||
+    text.includes("o que voce lembra de mim") ||
+    text.includes("quais informacoes voce guardou")
+) {
+
+    const memories = getMemories();
+
+    if (memories.length === 0) {
+        return "Minha memória ainda está vazia. Você pode me contar algumas coisas sobre você.";
+    }
+
+    return "Estas são as informações que tenho guardadas:\n\n" +
+        memories.map(item => "• " + item).join("\n");
+}
+
+
+// ESQUECER INFORMAÇÕES
+
+const forgetMatch = userText.match(
+    /(?:esqueca que|apague da memoria|remova da memoria)\s+(.+)/i
+);
+
+if (forgetMatch) {
+
+    const information = forgetMatch[1]
+        .trim()
+        .replace(/[.!?]+$/, "");
+
+    if (forgetInformation(information)) {
+        return `Certo. Esqueci a informação: "${information}".`;
+    }
+
+    return "Não encontrei essa informação na minha memória.";
+}
+
     
 
 // APRENDER O NOME DO USUÁRIO
