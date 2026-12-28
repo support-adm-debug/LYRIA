@@ -227,6 +227,7 @@ function generateResponse(userText) {
 
 
 
+   
     // FORMATAR TODA A MEMÓRIA
 
     if (text === "formatar") {
@@ -243,6 +244,7 @@ function generateResponse(userText) {
 
         return "Memória formatada com sucesso. Todas as informações pessoais que eu havia guardado foram apagadas. Estou pronta para começar novamente.";
     }
+   
    
    
 
