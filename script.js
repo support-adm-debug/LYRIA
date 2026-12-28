@@ -227,6 +227,25 @@ function generateResponse(userText) {
 
 
 
+    // FORMATAR TODA A MEMÓRIA
+
+    if (text === "formatar") {
+
+        memory = {
+            categories: {
+                preferences: [],
+                interests: [],
+                notes: []
+            }
+        };
+
+        saveMemory();
+
+        return "Memória formatada com sucesso. Todas as informações pessoais que eu havia guardado foram apagadas. Estou pronta para começar novamente.";
+    }
+   
+   
+
 // =====================================
 // COMANDOS DE MEMÓRIA
 // =====================================
