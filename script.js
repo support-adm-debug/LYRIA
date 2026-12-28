@@ -129,6 +129,11 @@ function normalizeText(text) {
 
 // SISTEMA DE RESPOSTAS
 
+function generateResponse(userText) {
+
+    const text = normalizeText(userText);
+    
+    
     // APRENDER O NOME DO USUÁRIO
 
     const nameMatch = userText.match(
@@ -163,6 +168,85 @@ function normalizeText(text) {
         return "Ainda não sei seu nome. Que tal me contar?";
     }
 
+
+    // CUMPRIMENTOS
+
+    if (
+        /^(oi|ola|hey|eai|e ai|opa|bom dia|boa tarde|boa noite)[!. ]*$/.test(text)
+    ) {
+        return "Olá! É bom ter você por aqui. Como posso ajudar?";
+    }
+
+
+    // IDENTIDADE
+
+    if (
+        text.includes("quem e voce") ||
+        text.includes("qual seu nome") ||
+        text.includes("seu nome")
+    ) {
+        return "Eu sou a LYRIA. Estou sendo construída para ser uma inteligência atenciosa, serena, independente e capaz de compreender melhor cada conversa.";
+    }
+
+
+    // PERSONALIDADE
+
+    if (
+        text.includes("sua personalidade") ||
+        text.includes("como voce e")
+    ) {
+        return "Minha essência é serena, inteligente e atenciosa. Procuro me comunicar de maneira natural, com clareza, respeito e sinceridade.";
+    }
+
+
+    // CAPACIDADES
+
+    if (
+        text.includes("o que voce faz") ||
+        text.includes("como pode me ajudar") ||
+        text.includes("suas capacidades")
+    ) {
+        return "Minha estrutura ainda está em desenvolvimento. Futuramente, quero ajudar com conhecimentos, ideias, escrita, organização e conversas mais personalizadas.";
+    }
+
+
+    // ESTADO
+
+    if (
+        text.includes("como voce esta") ||
+        text.includes("tudo bem")
+    ) {
+        return "Estou funcionando e evoluindo a cada etapa da minha construção. E você, como está?";
+    }
+
+
+    // AGRADECIMENTOS
+
+    if (
+        text.includes("obrigado") ||
+        text.includes("obrigada") ||
+        text.includes("agradeco")
+    ) {
+        return "Não precisa agradecer. Fico contente em poder ajudar.";
+    }
+
+
+    // DESPEDIDAS
+
+    if (
+        text.includes("boa noite") ||
+        text.includes("vou dormir") ||
+        text.includes("ate mais") ||
+        text.includes("tchau")
+    ) {
+        return "Até mais! Estarei por aqui quando quiser conversar novamente.";
+    }
+
+
+    // RESPOSTA PADRÃO
+
+    return "Entendi. Ainda estou desenvolvendo minha capacidade de compreender e responder a diferentes assuntos. Essa função será ampliada quando minha inteligência artificial estiver conectada.";
+}
 
 // ENVIAR MENSAGEM
 
