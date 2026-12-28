@@ -1,5 +1,20 @@
 
-/* IDENTIDADE VISUAL DA LYRIA */
+/* =================================
+   LYRIA — IDENTIDADE VISUAL
+================================= */
+
+:root {
+    --background: #09090d;
+    --surface: #111116;
+    --surface-light: #191820;
+    --border: #292632;
+    --primary: #a77bdf;
+    --primary-hover: #bb94ed;
+    --text: #f2eff7;
+    --text-muted: #96919f;
+}
+
+/* RESET */
 
 * {
     margin: 0;
@@ -8,8 +23,8 @@
 }
 
 body {
-    background: #09080d;
-    color: #ffffff;
+    background: var(--background);
+    color: var(--text);
     font-family: Arial, sans-serif;
     min-height: 100vh;
 }
@@ -17,21 +32,24 @@ body {
 /* CABEÇALHO */
 
 header {
-    padding: 25px;
-    text-align: center;
-    border-bottom: 1px solid #292333;
+    height: 75px;
+    display: flex;
+    align-items: center;
+    padding: 0 25px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(17, 17, 22, 0.92);
 }
 
 header h1 {
-    font-size: 30px;
-    letter-spacing: 7px;
-    color: #b58aff;
+    color: var(--text);
+    font-size: 23px;
+    letter-spacing: 5px;
 }
 
 header p {
-    margin-top: 8px;
-    color: #9993a5;
-    font-size: 13px;
+    margin-left: 15px;
+    color: var(--text-muted);
+    font-size: 12px;
 }
 
 /* ÁREA PRINCIPAL */
@@ -39,13 +57,13 @@ header p {
 main {
     display: flex;
     justify-content: center;
-    padding: 35px 15px;
+    padding: 25px 16px;
 }
 
 #chat {
     width: 100%;
-    max-width: 750px;
-    min-height: 75vh;
+    max-width: 820px;
+    min-height: calc(100vh - 125px);
     display: flex;
     flex-direction: column;
 }
@@ -55,35 +73,72 @@ main {
 #welcome {
     text-align: center;
     margin: auto 0;
-    padding: 30px 10px;
+    padding: 35px 10px;
 }
 
 #welcome h2 {
-    font-size: 27px;
-    color: #e7d9ff;
-    margin-bottom: 12px;
+    font-size: 29px;
+    font-weight: 500;
+    margin-bottom: 13px;
+    color: var(--text);
 }
 
 #welcome p {
-    color: #9993a5;
+    font-size: 14px;
+    color: var(--text-muted);
 }
 
 /* MENSAGENS */
 
 #messages {
     flex: 1;
-    padding: 20px 0;
+    max-height: 65vh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding: 20px 5px;
+}
+
+.message {
+    width: fit-content;
+    max-width: 85%;
+    padding: 14px 17px;
+    margin-bottom: 16px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    background: #292033;
+    color: #ffffff;
+    margin-left: auto;
+    border: 1px solid #40304f;
+    border-bottom-right-radius: 4px;
+}
+
+.message.assistant {
+    background: var(--surface);
+    color: var(--text);
+    margin-right: auto;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
 }
 
 /* CAMPO DE DIGITAÇÃO */
 
 #input-area {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     padding: 12px;
-    background: #17141e;
-    border: 1px solid #393044;
-    border-radius: 15px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    transition: border-color 0.2s ease;
+}
+
+#input-area:focus-within {
+    border-color: #75569a;
 }
 
 #user-input {
@@ -92,63 +147,28 @@ main {
     background: transparent;
     border: none;
     outline: none;
-    color: white;
+    color: var(--text);
     font-size: 15px;
+    padding: 8px;
 }
 
 #user-input::placeholder {
-    color: #777080;
+    color: #77717f;
 }
 
 #send-button {
-    background: #8655c9;
-    color: white;
+    background: var(--primary);
+    color: #100d15;
     border: none;
-    border-radius: 10px;
-    padding: 12px 18px;
+    border-radius: 11px;
+    padding: 12px 19px;
+    font-weight: bold;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
-/* MENSAGENS DO CHAT */
-
-.message {
-    width: fit-content;
-    max-width: 85%;
-    padding: 13px 17px;
-    margin-bottom: 15px;
-    border-radius: 15px;
-    font-size: 14px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-/* MENSAGEM DO USUÁRIO */
-
-.message.user {
-    background: #332344;
-    color: #ffffff;
-    margin-left: auto;
-    border-bottom-right-radius: 4px;
-}
-
-/* MENSAGEM DA LYRIA */
-
-.message.assistant {
-    background: #191620;
-    color: #e8ddf5;
-    margin-right: auto;
-    border: 1px solid #332b40;
-    border-bottom-left-radius: 4px;
-}
-
-/* ROLAGEM DA CONVERSA */
-
-#messages {
-    flex: 1;
-    max-height: 60vh;
-    overflow-y: auto;
-    scroll-behavior: smooth;
-    padding: 20px 5px;
+#send-button:hover {
+    background: var(--primary-hover);
 }
 
 /* BARRA DE ROLAGEM */
@@ -158,6 +178,44 @@ main {
 }
 
 #messages::-webkit-scrollbar-thumb {
-    background: #59436f;
+    background: #494052;
     border-radius: 10px;
+}
+
+/* CELULARES */
+
+@media (max-width: 600px) {
+    header {
+        height: 65px;
+        padding: 0 18px;
+    }
+
+    header h1 {
+        font-size: 21px;
+    }
+
+    header p {
+        font-size: 10px;
+        margin-left: 10px;
+    }
+
+    main {
+        padding: 15px 12px;
+    }
+
+    #chat {
+        min-height: calc(100vh - 95px);
+    }
+
+    #welcome h2 {
+        font-size: 25px;
+    }
+
+    .message {
+        max-width: 90%;
+    }
+
+    #send-button {
+        padding: 11px 15px;
+    }
 }
