@@ -1,28 +1,73 @@
 
-// SISTEMA DE CONVERSA DA LYRIA
+/* =====================================
+   LYRIA — NÚCLEO DE PERSONALIDADE
+===================================== */
+
+// IDENTIDADE
+
+const LYRIA = {
+    name: "LYRIA",
+
+    personality: [
+        "inteligente",
+        "serena",
+        "atenciosa",
+        "independente",
+        "sincera"
+    ],
+
+    communication: {
+        tone: "natural, elegante e claro",
+        behavior: "educado, cuidadoso e atento ao contexto"
+    }
+};
+
+
+// ELEMENTOS DA INTERFACE
 
 const input = document.getElementById("user-input");
 const sendButton = document.getElementById("send-button");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
+
+// ARMAZENAMENTO
+
 const STORAGE_KEY = "lyria_historico";
 
-// Recuperar histórico
-let history = JSON.parse(
-    localStorage.getItem(STORAGE_KEY) || "[]"
-);
+let history = [];
 
-// Salvar histórico
-function saveHistory() {
-    localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(history)
+try {
+    history = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "[]"
     );
+
+    if (!Array.isArray(history)) {
+        history = [];
+    }
+} catch (error) {
+    history = [];
 }
 
-// Adicionar mensagem
+
+// SALVAR HISTÓRICO
+
+function saveHistory() {
+    try {
+        localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify(history)
+        );
+    } catch (error) {
+        console.error("Não foi possível salvar o histórico.");
+    }
+}
+
+
+// ADICIONAR MENSAGEM
+
 function addMessage(text, sender, save = true) {
+
     const message = document.createElement("div");
 
     message.textContent = text;
@@ -42,19 +87,110 @@ function addMessage(text, sender, save = true) {
     }
 }
 
-// Carregar conversas anteriores
-function loadHistory() {
-    history.forEach(item => {
-        addMessage(item.text, item.sender, false);
-    });
 
-    if (history.length > 0) {
-        welcome.style.display = "none";
-    }
+// NORMALIZAR TEXTO
+
+function normalizeText(text) {
+
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
 }
 
-// Enviar mensagem
+
+// SISTEMA DE RESPOSTAS
+
+function generateResponse(userText) {
+
+    const text = normalizeText(userText);
+
+
+    // CUMPRIMENTOS
+
+    if (
+        /^(oi|ola|hey|eai|e ai|opa|bom dia|boa tarde|boa noite)[!. ]*$/.test(text)
+    ) {
+        return "Olá! É bom ter você por aqui. Como posso ajudar?";
+    }
+
+
+    // IDENTIDADE
+
+    if (
+        text.includes("quem e voce") ||
+        text.includes("qual seu nome") ||
+        text.includes("seu nome")
+    ) {
+        return "Eu sou a LYRIA. Estou sendo construída para ser uma inteligência atenciosa, serena, independente e capaz de compreender melhor cada conversa.";
+    }
+
+
+    // PERSONALIDADE
+
+    if (
+        text.includes("sua personalidade") ||
+        text.includes("como voce e")
+    ) {
+        return "Minha essência é serena, inteligente e atenciosa. Procuro me comunicar de maneira natural, com clareza, respeito e sinceridade.";
+    }
+
+
+    // CAPACIDADES
+
+    if (
+        text.includes("o que voce faz") ||
+        text.includes("como pode me ajudar") ||
+        text.includes("suas capacidades")
+    ) {
+        return "Minha estrutura ainda está em desenvolvimento. Futuramente, quero ajudar com conhecimentos, ideias, escrita, organização e conversas mais personalizadas.";
+    }
+
+
+    // ESTADO
+
+    if (
+        text.includes("como voce esta") ||
+        text.includes("tudo bem")
+    ) {
+        return "Estou funcionando e evoluindo a cada etapa da minha construção. E você, como está?";
+    }
+
+
+    // AGRADECIMENTOS
+
+    if (
+        text.includes("obrigado") ||
+        text.includes("obrigada") ||
+        text.includes("agradeco")
+    ) {
+        return "Não precisa agradecer. Fico contente em poder ajudar.";
+    }
+
+
+    // DESPEDIDAS
+
+    if (
+        text.includes("boa noite") ||
+        text.includes("vou dormir") ||
+        text.includes("ate mais") ||
+        text.includes("tchau")
+    ) {
+        return "Até mais! Estarei por aqui quando quiser conversar novamente.";
+    }
+
+
+    // RESPOSTA PADRÃO
+
+    return "Entendi. Ainda estou desenvolvendo minha capacidade de compreender e responder a diferentes assuntos. Essa função será ampliada quando minha inteligência artificial estiver conectada.";
+}
+
+
+// ENVIAR MENSAGEM
+
 function sendMessage() {
+
     const text = input.value.trim();
 
     if (text === "") {
@@ -66,17 +202,57 @@ function sendMessage() {
     addMessage(text, "user");
 
     input.value = "";
+
     input.focus();
+
+    // Gerar resposta da LYRIA
+    const response = generateResponse(text);
+
+    addMessage(response, "assistant");
 }
 
-// Eventos
+
+// CARREGAR CONVERSAS ANTERIORES
+
+function loadHistory() {
+
+    history.forEach(item => {
+
+        if (
+            item &&
+            typeof item.text === "string" &&
+            ["user", "assistant"].includes(item.sender)
+        ) {
+            addMessage(
+                item.text,
+                item.sender,
+                false
+            );
+        }
+
+    });
+
+    if (messages.children.length > 0) {
+        welcome.style.display = "none";
+    }
+}
+
+
+// EVENTOS
+
 sendButton.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", function(event) {
+
     if (event.key === "Enter") {
         sendMessage();
     }
+
 });
 
-// Iniciar LYRIA
+
+// INICIAR LYRIA
+
 loadHistory();
+
+console.log("LYRIA iniciada.");
