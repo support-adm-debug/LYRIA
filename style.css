@@ -1,0 +1,163 @@
+
+/* IDENTIDADE VISUAL DA LYRIA */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #09080d;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* CABEÇALHO */
+
+header {
+    padding: 25px;
+    text-align: center;
+    border-bottom: 1px solid #292333;
+}
+
+header h1 {
+    font-size: 30px;
+    letter-spacing: 7px;
+    color: #b58aff;
+}
+
+header p {
+    margin-top: 8px;
+    color: #9993a5;
+    font-size: 13px;
+}
+
+/* ÁREA PRINCIPAL */
+
+main {
+    display: flex;
+    justify-content: center;
+    padding: 35px 15px;
+}
+
+#chat {
+    width: 100%;
+    max-width: 750px;
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* BOAS-VINDAS */
+
+#welcome {
+    text-align: center;
+    margin: auto 0;
+    padding: 30px 10px;
+}
+
+#welcome h2 {
+    font-size: 27px;
+    color: #e7d9ff;
+    margin-bottom: 12px;
+}
+
+#welcome p {
+    color: #9993a5;
+}
+
+/* MENSAGENS */
+
+#messages {
+    flex: 1;
+    padding: 20px 0;
+}
+
+/* CAMPO DE DIGITAÇÃO */
+
+#input-area {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    background: #17141e;
+    border: 1px solid #393044;
+    border-radius: 15px;
+}
+
+#user-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 15px;
+}
+
+#user-input::placeholder {
+    color: #777080;
+}
+
+#send-button {
+    background: #8655c9;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+}
+
+/* MENSAGENS DO CHAT */
+
+.message {
+    width: fit-content;
+    max-width: 85%;
+    padding: 13px 17px;
+    margin-bottom: 15px;
+    border-radius: 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* MENSAGEM DO USUÁRIO */
+
+.message.user {
+    background: #332344;
+    color: #ffffff;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+}
+
+/* MENSAGEM DA LYRIA */
+
+.message.assistant {
+    background: #191620;
+    color: #e8ddf5;
+    margin-right: auto;
+    border: 1px solid #332b40;
+    border-bottom-left-radius: 4px;
+}
+
+/* ROLAGEM DA CONVERSA */
+
+#messages {
+    flex: 1;
+    max-height: 60vh;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    padding: 20px 5px;
+}
+
+/* BARRA DE ROLAGEM */
+
+#messages::-webkit-scrollbar {
+    width: 5px;
+}
+
+#messages::-webkit-scrollbar-thumb {
+    background: #59436f;
+    border-radius: 10px;
+}
