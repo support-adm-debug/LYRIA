@@ -134,39 +134,41 @@ function generateResponse(userText) {
     const text = normalizeText(userText);
     
     
-    // APRENDER O NOME DO USUÁRIO
 
-    const nameMatch = userText.match(
-        /(?:meu nome e|me chamo|pode me chamar de)\s+(.+)/i
-    );
+// APRENDER O NOME DO USUÁRIO
 
-    if (nameMatch) {
-        const name = nameMatch[1]
-            .trim()
-            .replace(/[.!?,]+$/, "")
-            .slice(0, 40);
+const nameMatch = userText.match(
+    /(?:meu nome\s+(?:é|e)|me chamo|pode me chamar de)\s+(.+)/i
+);
 
-        if (name) {
-            memory.name = name;
-            saveMemory();
+if (nameMatch) {
+    const name = nameMatch[1]
+        .trim()
+        .replace(/[.!?,]+$/, "")
+        .slice(0, 40);
 
-            return `Prazer em conhecer você, ${name}! Vou guardar seu nome na minha memória.`;
-        }
+    if (name) {
+        memory.name = name;
+        saveMemory();
+
+        return `Prazer em conhecer você, ${name}! Vou guardar seu nome na minha memória.`;
+    }
+}
+
+// RECORDAR O NOME
+
+if (
+    /qual (?:e )?(?:o )?meu nome/.test(text) ||
+    text.includes("lembra meu nome") ||
+    text.includes("voce sabe meu nome")
+) {
+    if (memory.name) {
+        return `Claro! Você me disse que seu nome é ${memory.name}.`;
     }
 
-    // RECORDAR O NOME
+    return "Ainda não sei seu nome. Que tal me contar?";
+}
 
-    if (
-        text.includes("qual meu nome") ||
-        text.includes("lembra meu nome") ||
-        text.includes("voce sabe meu nome")
-    ) {
-        if (memory.name) {
-            return `Claro! Você me disse que seu nome é ${memory.name}.`;
-        }
-
-        return "Ainda não sei seu nome. Que tal me contar?";
-    }
 
 
     // CUMPRIMENTOS
