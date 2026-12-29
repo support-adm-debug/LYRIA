@@ -14,8 +14,13 @@ const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
 const STORAGE_KEY = "lyria_chat_history";
+const CONVERSATIONS_KEY = "lyria_conversations";
 const CONVERSATION_KEY = "lyria_conversation_id";
 const SESSION_KEY = "lyria_session_api_key";
+
+/* =====================================
+   IDENTIFICADORES
+===================================== */
 
 function createConversationId() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -23,40 +28,109 @@ function createConversationId() {
     }
 
     return "lyria-" + Date.now().toString(36) + "-" +
-        Math.random().toString(36).slice(2) +
         Math.random().toString(36).slice(2);
 }
+
+/* =====================================
+   ARMAZENAMENTO
+===================================== */
+
+function readStorage(key, fallback) {
+    try {
+        const data = JSON.parse(localStorage.getItem(key));
+        return data ?? fallback;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+let conversations = readStorage(CONVERSATIONS_KEY, []);
+
+if (!Array.isArray(conversations)) {
+    conversations = [];
+}
+
+conversations = conversations.filter(item =>
+    item &&
+    typeof item.id === "string" &&
+    Array.isArray(item.messages)
+);
 
 let conversationId = localStorage.getItem(CONVERSATION_KEY);
 
 if (!conversationId) {
     conversationId = createConversationId();
-    localStorage.setItem(CONVERSATION_KEY, conversationId);
 }
 
-let history = [];
+let currentConversation = conversations.find(
+    item => item.id === conversationId
+);
 
-try {
-    const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+/* MIGRAÇÃO DO HISTÓRICO ANTIGO */
 
-    if (Array.isArray(savedHistory)) {
-        history = savedHistory.filter(item =>
+if (!currentConversation) {
+    const oldHistory = readStorage(STORAGE_KEY, []);
+
+    const migratedHistory = Array.isArray(oldHistory)
+        ? oldHistory.filter(item =>
             item &&
             typeof item.text === "string" &&
             ["user", "assistant"].includes(item.sender)
-        ).slice(-100);
+        ).slice(-100)
+        : [];
+
+    currentConversation = {
+        id: conversationId,
+        title: "Nova conversa",
+        messages: migratedHistory,
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+    };
+
+    conversations.push(currentConversation);
+}
+
+let history = currentConversation.messages;
+
+function saveConversations() {
+    try {
+        localStorage.setItem(
+            CONVERSATIONS_KEY,
+            JSON.stringify(conversations)
+        );
+
+        localStorage.setItem(CONVERSATION_KEY, conversationId);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    } catch (error) {
+        console.error("Não foi possível salvar as conversas.");
     }
-} catch (error) {
-    history = [];
 }
 
 function saveHistory() {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-100)));
-    } catch (error) {
-        console.error("Não foi possível salvar o histórico da LYRIA.");
-    }
+    currentConversation.messages = history;
+    currentConversation.updatedAt = Date.now();
+    saveConversations();
 }
+
+/* =====================================
+   TÍTULO DA CONVERSA
+===================================== */
+
+function updateConversationTitle(text) {
+    if (currentConversation.title !== "Nova conversa") {
+        return;
+    }
+
+    currentConversation.title = text.length > 42
+        ? text.slice(0, 42).trim() + "..."
+        : text;
+
+    currentConversation.updatedAt = Date.now();
+}
+
+/* =====================================
+   MENSAGENS
+===================================== */
 
 function addMessage(text, sender, save = true) {
     const message = document.createElement("div");
@@ -67,6 +141,10 @@ function addMessage(text, sender, save = true) {
     messages.scrollTop = messages.scrollHeight;
 
     if (save) {
+        if (sender === "user" && history.length === 0) {
+            updateConversationTitle(text);
+        }
+
         history.push({ text, sender });
         history = history.slice(-100);
         saveHistory();
@@ -76,30 +154,122 @@ function addMessage(text, sender, save = true) {
 }
 
 function loadHistory() {
+    messages.replaceChildren();
+
     history.forEach(item => {
         addMessage(item.text, item.sender, false);
     });
 
-    if (history.length > 0) {
-        welcome.style.display = "none";
-    }
+    welcome.style.display = history.length > 0
+        ? "none"
+        : "block";
+
+    messages.scrollTop = messages.scrollHeight;
 }
 
+/* =====================================
+   NOVA CONVERSA
+===================================== */
 
-function clearChat() {
+function startNewConversation() {
+    conversationId = createConversationId();
+
+    currentConversation = {
+        id: conversationId,
+        title: "Nova conversa",
+        messages: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+    };
+
+    conversations.push(currentConversation);
     history = [];
-    saveHistory();
+
+    saveConversations();
 
     messages.replaceChildren();
-
-    conversationId = createConversationId();
-    localStorage.setItem(CONVERSATION_KEY, conversationId);
-
     welcome.style.display = "block";
     input.value = "";
     input.focus();
 }
 
+/* =====================================
+   ABRIR CONVERSA ANTERIOR
+===================================== */
+
+function openConversation(id) {
+    const selected = conversations.find(
+        item => item.id === id
+    );
+
+    if (!selected) {
+        return false;
+    }
+
+    currentConversation = selected;
+    conversationId = selected.id;
+    history = selected.messages;
+
+    saveConversations();
+    loadHistory();
+
+    input.value = "";
+    return true;
+}
+
+/* =====================================
+   RENOMEAR CONVERSA
+===================================== */
+
+function renameConversation(id, newTitle) {
+    const selected = conversations.find(
+        item => item.id === id
+    );
+
+    if (!selected || typeof newTitle !== "string") {
+        return false;
+    }
+
+    const title = newTitle.trim();
+
+    if (!title) {
+        return false;
+    }
+
+    selected.title = title.slice(0, 60);
+    selected.updatedAt = Date.now();
+
+    saveConversations();
+    return true;
+}
+
+/* =====================================
+   EXCLUIR CONVERSA
+===================================== */
+
+function deleteConversation(id) {
+    conversations = conversations.filter(
+        item => item.id !== id
+    );
+
+    if (conversationId === id) {
+        startNewConversation();
+    } else {
+        saveConversations();
+    }
+}
+
+/* =====================================
+   LIMPAR CONVERSA ATUAL
+===================================== */
+
+function clearChat() {
+    startNewConversation();
+}
+
+/* =====================================
+   FORMATAR MEMÓRIA
+===================================== */
 
 async function formatMemory() {
     const confirmed = window.confirm(
@@ -169,6 +339,9 @@ async function formatMemory() {
     }
 }
 
+/* =====================================
+   COMANDOS LOCAIS
+===================================== */
 
 function handleLocalCommand(text) {
     return window.LYRIACommands.execute(text, {
@@ -178,6 +351,9 @@ function handleLocalCommand(text) {
     });
 }
 
+/* =====================================
+   AUTENTICAÇÃO
+===================================== */
 
 function getApiKey() {
     let key = sessionStorage.getItem(SESSION_KEY);
@@ -201,11 +377,19 @@ function getApiKey() {
     return key;
 }
 
+/* =====================================
+   ESTADO DE ENVIO
+===================================== */
+
 function setSendingState(isSending) {
     sendButton.disabled = isSending;
     input.disabled = isSending;
     sendButton.textContent = isSending ? "Enviando..." : "Enviar";
 }
+
+/* =====================================
+   ENVIAR MENSAGEM
+===================================== */
 
 async function sendMessage() {
     const text = input.value.trim();
@@ -214,11 +398,11 @@ async function sendMessage() {
         return;
     }
 
-   if (text.startsWith("/")) {
-    input.value = "";
-    handleLocalCommand(text);
-    return;
-   }
+    if (text.startsWith("/")) {
+        input.value = "";
+        handleLocalCommand(text);
+        return;
+    }
 
     const apiKey = getApiKey();
 
@@ -295,6 +479,24 @@ async function sendMessage() {
     }
 }
 
+/* =====================================
+   ACESSO AO HISTÓRICO PELA INTERFACE
+===================================== */
+
+window.LYRIAHistory = {
+    getAll: () => [...conversations]
+        .sort((a, b) => b.updatedAt - a.updatedAt),
+
+    open: openConversation,
+    create: startNewConversation,
+    rename: renameConversation,
+    delete: deleteConversation
+};
+
+/* =====================================
+   EVENTOS
+===================================== */
+
 sendButton.addEventListener("click", sendMessage);
 
 input.addEventListener("keydown", event => {
@@ -304,6 +506,12 @@ input.addEventListener("keydown", event => {
     }
 });
 
-loadHistory();
+/* =====================================
+   INICIALIZAÇÃO
+===================================== */
 
-console.log("LYRIA iniciada. Núcleo de inteligência conectado.");
+localStorage.setItem(CONVERSATION_KEY, conversationId);
+loadHistory();
+saveConversations();
+
+console.log("LYRIA iniciada. Sistema de conversas conectado.");
