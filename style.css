@@ -279,6 +279,7 @@ main {
     font-size: 14px;
     text-align: left;
     cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 #new-chat-button:hover {
@@ -292,16 +293,30 @@ main {
     overflow-x: hidden;
 }
 
-.history-item {
+/* ITEM DA CONVERSA */
+
+.history-entry {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     width: 100%;
+    margin-bottom: 7px;
+}
+
+.history-item {
+    flex: 1;
+    min-width: 0;
     padding: 13px 12px;
-    margin-bottom: 8px;
+    margin-bottom: 0;
     border: 1px solid transparent;
     border-radius: 10px;
     background: var(--surface-light);
     color: var(--text);
     text-align: left;
     cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
 }
 
 .history-item:hover {
@@ -320,6 +335,66 @@ main {
     white-space: nowrap;
     text-overflow: ellipsis;
 }
+
+/* BOTÕES DE AÇÃO */
+
+.history-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.history-action {
+    width: 32px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    background: transparent;
+    color: #817b8c;
+
+    font-size: 18px;
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+/* RENOMEAR */
+
+.history-action:not(.delete):hover {
+    color: #c5a1ef;
+    background: rgba(167, 123, 223, 0.10);
+    border-color: rgba(167, 123, 223, 0.18);
+}
+
+/* EXCLUIR */
+
+.history-action.delete:hover {
+    color: #e98b98;
+    background: rgba(233, 100, 120, 0.09);
+    border-color: rgba(233, 100, 120, 0.15);
+}
+
+.history-action:active {
+    transform: scale(0.91);
+}
+
+.history-action:focus-visible {
+    outline: 1px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* HISTÓRICO VAZIO */
 
 .history-empty {
     padding: 20px 10px;
@@ -373,5 +448,14 @@ main {
 
     #send-button {
         padding: 11px 15px;
+    }
+
+    .history-actions {
+        gap: 0;
+    }
+
+    .history-action {
+        width: 30px;
+        height: 36px;
     }
 }
