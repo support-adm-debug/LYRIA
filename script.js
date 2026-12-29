@@ -545,6 +545,7 @@ async function sendMessage() {
         "Analise esta imagem e descreva o que você consegue observar.";
 
     const displayText = text;
+    console.log("TEXTO EXIBIDO:", JSON.stringify(displayText));
 
    const imagePreviewForChat = imageFile
     ? URL.createObjectURL(imageFile)
