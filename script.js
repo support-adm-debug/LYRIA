@@ -113,10 +113,16 @@ function saveConversations() {
     }
 }
 
+
 function saveHistory() {
     currentConversation.messages = history;
     currentConversation.updatedAt = Date.now();
+
     saveConversations();
+
+    if (!historyPanel.hidden) {
+        renderHistory();
+    }
 }
 
 /* =====================================
@@ -524,12 +530,13 @@ async function sendMessage() {
 ===================================== */
 
 
+
 function renderHistory() {
     historyList.replaceChildren();
 
-    const ordered = [...conversations].sort(
-        (a, b) => b.updatedAt - a.updatedAt
-    );
+    const ordered = [...conversations]
+        .filter(item => item.messages.length > 0)
+        .sort((a, b) => b.updatedAt - a.updatedAt);
 
     if (ordered.length === 0) {
         const empty = document.createElement("div");
@@ -601,6 +608,7 @@ function renderHistory() {
         historyList.appendChild(container);
     });
 }
+
 
 
 function openHistory() {
