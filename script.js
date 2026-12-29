@@ -1,573 +1,209 @@
 
 /* =====================================
-   LYRIA — NÚCLEO DE PERSONALIDADE
+   LYRIA — CONEXÃO COM A INTELIGÊNCIA
 ===================================== */
-
-// IDENTIDADE
 
 const LYRIA = {
     name: "LYRIA",
-
-    personality: [
-        "inteligente",
-        "serena",
-        "atenciosa",
-        "independente",
-        "sincera"
-    ],
-
-    communication: {
-        tone: "natural, elegante e claro",
-        behavior: "educado, cuidadoso e atento ao contexto"
-    }
+    endpoint: "https://lyria-core.sangonomia-pk.workers.dev/chat"
 };
-
-
-// ELEMENTOS DA INTERFACE
 
 const input = document.getElementById("user-input");
 const sendButton = document.getElementById("send-button");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
+const STORAGE_KEY = "lyria_chat_history";
+const CONVERSATION_KEY = "lyria_conversation_id";
+const SESSION_KEY = "lyria_session_api_key";
 
-// ARMAZENAMENTO
-
-// MEMÓRIA PESSOAL DA LYRIA
-
-const MEMORY_KEY = "lyria_memoria";
-
-let memory = {};
-
-try {
-    memory = JSON.parse(
-        localStorage.getItem(MEMORY_KEY) || "{}"
-    );
-
-    if (
-        typeof memory !== "object" ||
-        memory === null ||
-        Array.isArray(memory)
-    ) {
-        memory = {};
+function createConversationId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
     }
-} catch (error) {
-    memory = {};
+
+    return "lyria-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2) +
+        Math.random().toString(36).slice(2);
 }
 
-function saveMemory() {
-    localStorage.setItem(
-        MEMORY_KEY,
-        JSON.stringify(memory)
-    );
+let conversationId = localStorage.getItem(CONVERSATION_KEY);
+
+if (!conversationId) {
+    conversationId = createConversationId();
+    localStorage.setItem(CONVERSATION_KEY, conversationId);
 }
 
 let history = [];
 
 try {
-    history = JSON.parse(
-        localStorage.getItem(STORAGE_KEY) || "[]"
-    );
+    const savedHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
 
-    if (!Array.isArray(history)) {
-        history = [];
+    if (Array.isArray(savedHistory)) {
+        history = savedHistory.filter(item =>
+            item &&
+            typeof item.text === "string" &&
+            ["user", "assistant"].includes(item.sender)
+        ).slice(-100);
     }
 } catch (error) {
     history = [];
 }
 
-
-// SALVAR HISTÓRICO
-
 function saveHistory() {
     try {
-        localStorage.setItem(
-            STORAGE_KEY,
-            JSON.stringify(history)
-        );
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(-100)));
     } catch (error) {
-        console.error("Não foi possível salvar o histórico.");
+        console.error("Não foi possível salvar o histórico da LYRIA.");
     }
 }
-
-
-
-// =====================================
-// LYRIA — MEMÓRIA PERSONALIZADA
-// =====================================
-
-// Preparar categorias sem apagar dados antigos
-
-if (!memory.categories) {
-    memory.categories = {
-        preferences: [],
-        interests: [],
-        notes: []
-    };
-}
-
-function rememberInformation(category, information) {
-
-    const list = memory.categories[category];
-
-    if (!list) return false;
-
-    const item = information.trim();
-
-    if (!item) return false;
-
-    const exists = list.some(
-        saved => saved.toLowerCase() === item.toLowerCase()
-    );
-
-    if (!exists) {
-        list.push(item);
-        saveMemory();
-    }
-
-    return true;
-}
-
-
-// CONSULTAR MEMÓRIAS
-
-function getMemories(category) {
-
-    if (category && memory.categories[category]) {
-        return memory.categories[category];
-    }
-
-    return [
-        ...(memory.name ? [`Nome: ${memory.name}`] : []),
-        ...memory.categories.preferences.map(x => `Preferência: ${x}`),
-        ...memory.categories.interests.map(x => `Interesse: ${x}`),
-        ...memory.categories.notes.map(x => `Anotação: ${x}`)
-    ];
-}
-
-
-// ESQUECER INFORMAÇÕES
-
-function forgetInformation(information) {
-
-    const categories = memory.categories;
-
-    let removed = false;
-
-    for (const category of Object.keys(categories)) {
-
-        const index = categories[category].findIndex(
-            item => item.toLowerCase() === information.toLowerCase()
-        );
-
-        if (index !== -1) {
-            categories[category].splice(index, 1);
-            removed = true;
-        }
-    }
-
-    if (
-        memory.name &&
-        memory.name.toLowerCase() === information.toLowerCase()
-    ) {
-        delete memory.name;
-        removed = true;
-    }
-
-    if (removed) {
-        saveMemory();
-    }
-
-    return removed;
-}
-
-
-
-// ADICIONAR MENSAGEM
 
 function addMessage(text, sender, save = true) {
-
     const message = document.createElement("div");
-
-    message.textContent = text;
     message.classList.add("message", sender);
+    message.textContent = text;
 
     messages.appendChild(message);
-
     messages.scrollTop = messages.scrollHeight;
 
     if (save) {
-        history.push({
-            text: text,
-            sender: sender
-        });
-
+        history.push({ text, sender });
+        history = history.slice(-100);
         saveHistory();
     }
+
+    return message;
 }
-
-
-// NORMALIZAR TEXTO
-
-function normalizeText(text) {
-
-    return text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
-}
-
-
-// SISTEMA DE RESPOSTAS
-
-function generateResponse(userText) {
-
-    const text = normalizeText(userText);
-
-
-
-   
-    // FORMATAR TODA A MEMÓRIA
-
-    if (text === "formatar") {
-
-        memory = {
-            categories: {
-                preferences: [],
-                interests: [],
-                notes: []
-            }
-        };
-
-        saveMemory();
-
-        return "Memória formatada com sucesso. Todas as informações pessoais que eu havia guardado foram apagadas. Estou pronta para começar novamente.";
-    }
-   
-   
-   
-
-// =====================================
-// COMANDOS DE MEMÓRIA
-// =====================================
-
-// GUARDAR INFORMAÇÕES
-
-const rememberMatch = userText.match(
-    /(?:lembre(?:-se)? que|guarde que|anote que)\s+(.+)/i
-);
-
-if (rememberMatch) {
-
-    const information = rememberMatch[1]
-        .trim()
-        .replace(/[.!?]+$/, "");
-
-    const normalized = normalizeText(information);
-
-    let category = "notes";
-
-    if (
-        normalized.includes("gosto de") ||
-        normalized.includes("prefiro") ||
-        normalized.includes("nao gosto de")
-    ) {
-        category = "preferences";
-    } else if (
-        normalized.includes("me interesso por") ||
-        normalized.includes("meu jogo favorito") ||
-        normalized.includes("meu hobby") ||
-        normalized.includes("tenho interesse em")
-    ) {
-        category = "interests";
-    }
-
-    rememberInformation(category, information);
-
-    return `Entendido! Guardei essa informação na minha memória: "${information}".`;
-}
-
-
-
-    // =====================================
-    // RECONHECIMENTO NATURAL DE INFORMAÇÕES
-    // =====================================
-
-    const naturalPatterns = [
-        {
-            regex: /(?:^|[.!?]\s*)(?:eu\s+)?(gosto de|não gosto de|nao gosto de)\s+(.+)/i,
-            category: "preferences"
-        },
-        {
-            regex: /(?:^|[.!?]\s*)(?:eu\s+)?prefiro\s+(.+)/i,
-            category: "preferences"
-        },
-        {
-            regex: /(?:^|[.!?]\s*)meu jogo favorito\s+(?:é|e)\s+(.+)/i,
-            category: "interests"
-        },
-        {
-            regex: /(?:^|[.!?]\s*)tenho interesse em\s+(.+)/i,
-            category: "interests"
-        },
-        {
-            regex: /(?:^|[.!?]\s*)me interesso por\s+(.+)/i,
-            category: "interests"
-        },
-        {
-            regex: /(?:^|[.!?]\s*)meu hobby\s+(?:é|e)\s+(.+)/i,
-            category: "interests"
-        }
-    ];
-
-    for (const pattern of naturalPatterns) {
-
-        const match = userText.match(pattern.regex);
-
-        if (match) {
-
-            const information = (
-                match[2] || match[1]
-            )
-                .trim()
-                .replace(/[.!?,]+$/, "");
-
-            if (information) {
-
-                rememberInformation(
-                    pattern.category,
-                    information
-                );
-
-                return "Entendi! Percebi essa informação sobre você e guardei na minha memória.";
-            }
-        }
-    }
-
-   
-   
-// CONSULTAR INFORMAÇÕES
-
-if (
-    text.includes("o que voce lembra sobre mim") ||
-    text.includes("o que voce lembra de mim") ||
-    text.includes("quais informacoes voce guardou")
-) {
-
-    const memories = getMemories();
-
-    if (memories.length === 0) {
-        return "Minha memória ainda está vazia. Você pode me contar algumas coisas sobre você.";
-    }
-
-    return "Estas são as informações que tenho guardadas:\n\n" +
-        memories.map(item => "• " + item).join("\n");
-}
-
-
-// ESQUECER INFORMAÇÕES
-
-const forgetMatch = userText.match(
-    /(?:esqueca que|apague da memoria|remova da memoria)\s+(.+)/i
-);
-
-if (forgetMatch) {
-
-    const information = forgetMatch[1]
-        .trim()
-        .replace(/[.!?]+$/, "");
-
-    if (forgetInformation(information)) {
-        return `Certo. Esqueci a informação: "${information}".`;
-    }
-
-    return "Não encontrei essa informação na minha memória.";
-}
-
-    
-
-// APRENDER O NOME DO USUÁRIO
-
-const nameMatch = userText.match(
-    /(?:meu nome\s+(?:é|e)|me chamo|pode me chamar de)\s+(.+)/i
-);
-
-if (nameMatch) {
-    const name = nameMatch[1]
-        .trim()
-        .replace(/[.!?,]+$/, "")
-        .slice(0, 40);
-
-    if (name) {
-        memory.name = name;
-        saveMemory();
-
-        return `Prazer em conhecer você, ${name}! Vou guardar seu nome na minha memória.`;
-    }
-}
-
-// RECORDAR O NOME
-
-if (
-    /qual (?:e )?(?:o )?meu nome/.test(text) ||
-    text.includes("lembra meu nome") ||
-    text.includes("voce sabe meu nome")
-) {
-    if (memory.name) {
-        return `Claro! Você me disse que seu nome é ${memory.name}.`;
-    }
-
-    return "Ainda não sei seu nome. Que tal me contar?";
-}
-
-
-
-    // CUMPRIMENTOS
-
-    if (
-        /^(oi|ola|hey|eai|e ai|opa|bom dia|boa tarde|boa noite)[!. ]*$/.test(text)
-    ) {
-        return "Olá! É bom ter você por aqui. Como posso ajudar?";
-    }
-
-
-    // IDENTIDADE
-
-    if (
-        text.includes("quem e voce") ||
-        text.includes("qual seu nome") ||
-        text.includes("seu nome")
-    ) {
-        return "Eu sou a LYRIA. Estou sendo construída para ser uma inteligência atenciosa, serena, independente e capaz de compreender melhor cada conversa.";
-    }
-
-
-    // PERSONALIDADE
-
-    if (
-        text.includes("sua personalidade") ||
-        text.includes("como voce e")
-    ) {
-        return "Minha essência é serena, inteligente e atenciosa. Procuro me comunicar de maneira natural, com clareza, respeito e sinceridade.";
-    }
-
-
-    // CAPACIDADES
-
-    if (
-        text.includes("o que voce faz") ||
-        text.includes("como pode me ajudar") ||
-        text.includes("suas capacidades")
-    ) {
-        return "Minha estrutura ainda está em desenvolvimento. Futuramente, quero ajudar com conhecimentos, ideias, escrita, organização e conversas mais personalizadas.";
-    }
-
-
-    // ESTADO
-
-    if (
-        text.includes("como voce esta") ||
-        text.includes("tudo bem")
-    ) {
-        return "Estou funcionando e evoluindo a cada etapa da minha construção. E você, como está?";
-    }
-
-
-    // AGRADECIMENTOS
-
-    if (
-        text.includes("obrigado") ||
-        text.includes("obrigada") ||
-        text.includes("agradeco")
-    ) {
-        return "Não precisa agradecer. Fico contente em poder ajudar.";
-    }
-
-
-    // DESPEDIDAS
-
-    if (
-        text.includes("boa noite") ||
-        text.includes("vou dormir") ||
-        text.includes("ate mais") ||
-        text.includes("tchau")
-    ) {
-        return "Até mais! Estarei por aqui quando quiser conversar novamente.";
-    }
-
-
-    // RESPOSTA PADRÃO
-
-    return "Entendi. Ainda estou desenvolvendo minha capacidade de compreender e responder a diferentes assuntos. Essa função será ampliada quando minha inteligência artificial estiver conectada.";
-}
-
-// ENVIAR MENSAGEM
-
-function sendMessage() {
-
-    const text = input.value.trim();
-
-    if (text === "") {
-        return;
-    }
-
-    welcome.style.display = "none";
-
-    addMessage(text, "user");
-
-    input.value = "";
-
-    input.focus();
-
-    // Gerar resposta da LYRIA
-    const response = generateResponse(text);
-
-    addMessage(response, "assistant");
-}
-
-
-// CARREGAR CONVERSAS ANTERIORES
 
 function loadHistory() {
-
     history.forEach(item => {
-
-        if (
-            item &&
-            typeof item.text === "string" &&
-            ["user", "assistant"].includes(item.sender)
-        ) {
-            addMessage(
-                item.text,
-                item.sender,
-                false
-            );
-        }
-
+        addMessage(item.text, item.sender, false);
     });
 
-    if (messages.children.length > 0) {
+    if (history.length > 0) {
         welcome.style.display = "none";
     }
 }
 
+function getApiKey() {
+    let key = sessionStorage.getItem(SESSION_KEY);
 
-// EVENTOS
+    if (!key) {
+        key = window.prompt("Digite sua chave de acesso da LYRIA:");
+
+        if (key === null) {
+            return null;
+        }
+
+        key = key.trim();
+
+        if (!key) {
+            return null;
+        }
+
+        sessionStorage.setItem(SESSION_KEY, key);
+    }
+
+    return key;
+}
+
+function setSendingState(isSending) {
+    sendButton.disabled = isSending;
+    input.disabled = isSending;
+    sendButton.textContent = isSending ? "Enviando..." : "Enviar";
+}
+
+async function sendMessage() {
+    const text = input.value.trim();
+
+    if (!text || sendButton.disabled) {
+        return;
+    }
+
+    const apiKey = getApiKey();
+
+    if (!apiKey) {
+        return;
+    }
+
+    welcome.style.display = "none";
+    addMessage(text, "user");
+
+    input.value = "";
+    setSendingState(true);
+
+    const pendingMessage = addMessage(
+        "A LYRIA está pensando...",
+        "assistant",
+        false
+    );
+
+    try {
+        const response = await fetch(LYRIA.endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + apiKey
+            },
+            body: JSON.stringify({
+                conversationId,
+                message: text
+            })
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error("O servidor retornou uma resposta inválida.");
+        }
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                sessionStorage.removeItem(SESSION_KEY);
+                throw new Error(
+                    "Chave de acesso inválida. Envie uma nova mensagem para informar a chave novamente."
+                );
+            }
+
+            throw new Error(
+                data.error || "Não foi possível conversar com a LYRIA."
+            );
+        }
+
+        if (typeof data.response !== "string" || !data.response.trim()) {
+            throw new Error("A LYRIA não retornou uma resposta válida.");
+        }
+
+        pendingMessage.remove();
+        addMessage(data.response, "assistant");
+
+    } catch (error) {
+        pendingMessage.remove();
+
+        const message = error instanceof TypeError
+            ? "Não foi possível conectar ao cérebro da LYRIA. Verifique sua internet e tente novamente."
+            : error.message;
+
+        addMessage(message, "assistant", false);
+        console.error("Erro na comunicação com a LYRIA:", error);
+
+    } finally {
+        setSendingState(false);
+        input.focus();
+    }
+}
 
 sendButton.addEventListener("click", sendMessage);
 
-input.addEventListener("keydown", function(event) {
-
-    if (event.key === "Enter") {
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
         sendMessage();
     }
-
 });
-
-
-// INICIAR LYRIA
 
 loadHistory();
 
-console.log("LYRIA iniciada.");
+console.log("LYRIA iniciada. Núcleo de inteligência conectado.");
