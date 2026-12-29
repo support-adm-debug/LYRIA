@@ -804,6 +804,9 @@ removeImageButton.addEventListener("click", () => {
 
 
 sendButton.addEventListener("click", sendMessage);
+sendButton.addEventListener("click", () => {
+    console.log("LYRIA: botão de envio acionado");
+});
 
 input.addEventListener("keydown", event => {
     if (event.key === "Enter" && !event.shiftKey) {
