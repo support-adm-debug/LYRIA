@@ -544,9 +544,7 @@ async function sendMessage() {
     const userText = text ||
         "Analise esta imagem e descreva o que você consegue observar.";
 
-    const displayText = imageFile
-        ? (text ? text + "\n📷 Imagem anexada" : "📷 Imagem enviada para análise")
-        : text;
+    const displayText = text;
 
    const imagePreviewForChat = imageFile
     ? URL.createObjectURL(imageFile)
