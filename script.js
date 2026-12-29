@@ -470,17 +470,38 @@ function setSendingState(isSending) {
    ENVIAR MENSAGEM
 ===================================== */
 
+
 async function sendMessage() {
     const text = input.value.trim();
+    const imageFile = selectedImage;
 
-    if (!text || sendButton.disabled) {
+    if ((!text && !imageFile) || sendButton.disabled) {
         return;
     }
 
-    if (text.startsWith("/")) {
+    // COMANDOS LOCAIS
+    if (text.startsWith("/") && !imageFile) {
         input.value = "";
         handleLocalCommand(text);
         return;
+    }
+
+    // VALIDAR FORMATO DA IMAGEM
+    if (imageFile) {
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(imageFile.type)) {
+            addMessage(
+                "Formato não suportado. Utilize JPEG, PNG ou WebP.",
+                "assistant",
+                false
+            );
+            return;
+        }
     }
 
     const apiKey = getApiKey();
@@ -489,14 +510,43 @@ async function sendMessage() {
         return;
     }
 
+    // CONVERTER IMAGEM TEMPORARIAMENTE
+    let imageData = null;
+
+    try {
+        if (imageFile) {
+            imageData = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(
+                    new Error("Não foi possível ler a imagem.")
+                );
+
+                reader.readAsDataURL(imageFile);
+            });
+        }
+    } catch (error) {
+        addMessage(error.message, "assistant", false);
+        return;
+    }
+
+    const userText = text ||
+        "Analise esta imagem e descreva o que você consegue observar.";
+
+    const displayText = imageFile
+        ? (text ? text + "\n📷 Imagem anexada" : "📷 Imagem enviada para análise")
+        : text;
+
     welcome.style.display = "none";
-    addMessage(text, "user");
+
+    addMessage(displayText, "user");
 
     input.value = "";
     setSendingState(true);
 
     const pendingMessage = addMessage(
-        "A LYRIA está pensando...",
+        "A LYRIA está analisando...",
         "assistant",
         false
     );
@@ -510,7 +560,8 @@ async function sendMessage() {
             },
             body: JSON.stringify({
                 conversationId,
-                message: text
+                message: userText,
+                ...(imageData ? { image: imageData } : {})
             })
         });
 
@@ -519,12 +570,15 @@ async function sendMessage() {
         try {
             data = await response.json();
         } catch (error) {
-            throw new Error("O servidor retornou uma resposta inválida.");
+            throw new Error(
+                "O servidor retornou uma resposta inválida."
+            );
         }
 
         if (!response.ok) {
             if (response.status === 401) {
                 sessionStorage.removeItem(SESSION_KEY);
+
                 throw new Error(
                     "Chave de acesso inválida. Envie uma nova mensagem para informar a chave novamente."
                 );
@@ -535,12 +589,23 @@ async function sendMessage() {
             );
         }
 
-        if (typeof data.response !== "string" || !data.response.trim()) {
-            throw new Error("A LYRIA não retornou uma resposta válida.");
+        if (
+            typeof data.response !== "string" ||
+            !data.response.trim()
+        ) {
+            throw new Error(
+                "A LYRIA não retornou uma resposta válida."
+            );
         }
 
         pendingMessage.remove();
+
         addMessage(data.response, "assistant");
+
+        // LIMPAR SOMENTE A IMAGEM QUE FOI ENVIADA
+        if (imageFile && selectedImage === imageFile) {
+            clearSelectedImage();
+        }
 
     } catch (error) {
         pendingMessage.remove();
@@ -550,13 +615,20 @@ async function sendMessage() {
             : error.message;
 
         addMessage(message, "assistant", false);
-        console.error("Erro na comunicação com a LYRIA:", error);
+
+        console.error(
+            "Erro na comunicação com a LYRIA:",
+            error
+        );
 
     } finally {
+        imageData = null;
+
         setSendingState(false);
         input.focus();
     }
 }
+
 
 
 /* =====================================
