@@ -10,6 +10,10 @@ const LYRIA = {
 
 const input = document.getElementById("user-input");
 const sendButton = document.getElementById("send-button");
+const imagePreviewContainer = document.getElementById("image-preview-container");
+const imagePreview = document.getElementById("image-preview");
+const imagePreviewName = document.getElementById("image-preview-name");
+const removeImageButton = document.getElementById("remove-image-button");
 const imageInput = document.getElementById("image-input");
 const imageButton = document.getElementById("image-button");
 const messages = document.getElementById("messages");
@@ -681,16 +685,41 @@ imageInput.addEventListener("change", () => {
         return;
     }
 
-    selectedImage = file;
-
     if (imagePreviewUrl) {
         URL.revokeObjectURL(imagePreviewUrl);
     }
 
+    selectedImage = file;
     imagePreviewUrl = URL.createObjectURL(file);
+
+    imagePreview.src = imagePreviewUrl;
+    imagePreviewName.textContent = file.name;
+
+    imagePreviewContainer.hidden = false;
 
     console.log("Imagem selecionada:", file.name);
 });
+
+
+
+removeImageButton.addEventListener("click", () => {
+    selectedImage = null;
+
+    if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+        imagePreviewUrl = null;
+    }
+
+    imagePreview.removeAttribute("src");
+    imagePreviewName.textContent = "";
+
+    imagePreviewContainer.hidden = true;
+    imageInput.value = "";
+
+    console.log("Imagem removida.");
+});
+
+
 
 sendButton.addEventListener("click", sendMessage);
 
