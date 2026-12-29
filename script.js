@@ -85,6 +85,38 @@ function loadHistory() {
     }
 }
 
+
+function clearChat() {
+    history = [];
+    saveHistory();
+
+    messages.replaceChildren();
+
+    conversationId = createConversationId();
+    localStorage.setItem(CONVERSATION_KEY, conversationId);
+
+    welcome.style.display = "block";
+    input.value = "";
+    input.focus();
+}
+
+function formatMemory() {
+    addMessage(
+        "O comando foi reconhecido, mas ainda precisamos conectar a formatação ao armazenamento de memória.",
+        "assistant",
+        false
+    );
+}
+
+function handleLocalCommand(text) {
+    return window.LYRIACommands.execute(text, {
+        clearChat,
+        formatMemory,
+        reply: message => addMessage(message, "assistant", false)
+    });
+}
+
+
 function getApiKey() {
     let key = sessionStorage.getItem(SESSION_KEY);
 
@@ -119,6 +151,12 @@ async function sendMessage() {
     if (!text || sendButton.disabled) {
         return;
     }
+
+   if (text.startsWith("/")) {
+    input.value = "";
+    handleLocalCommand(text);
+    return;
+   }
 
     const apiKey = getApiKey();
 
