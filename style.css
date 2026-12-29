@@ -211,6 +211,49 @@ main {
     background: var(--primary-hover);
 }
 
+
+/* BOTÃO DE IMAGEM */
+
+#image-button {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--surface-light);
+    color: var(--text-muted);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.15s ease;
+}
+
+#image-button:hover {
+    color: var(--primary-hover);
+    background: #241c2e;
+    border-color: #75569a;
+}
+
+#image-button:active {
+    transform: scale(0.94);
+}
+
+#image-button:focus-visible {
+    outline: 1px solid var(--primary);
+    outline-offset: 2px;
+}
+
+
 /* =================================
    PAINEL DE HISTÓRICO
 ================================= */
