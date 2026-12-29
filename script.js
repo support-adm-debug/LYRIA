@@ -177,12 +177,22 @@ function updateConversationTitle(text) {
    MENSAGENS
 ===================================== */
 
-function addMessage(text, sender, save = true) {
+function addMessage(text, sender, save = true, imageUrl = null) {
     const message = document.createElement("div");
     message.classList.add("message", sender);
+   
     message.textContent = text;
 
-    messages.appendChild(message);
+if (imageUrl) {
+    const image = document.createElement("img");
+    image.src = imageUrl;
+    image.alt = "Imagem enviada";
+    image.classList.add("message-image");
+    message.appendChild(image);
+}
+
+messages.appendChild(message);
+   
     messages.scrollTop = messages.scrollHeight;
 
     if (save) {
@@ -538,9 +548,13 @@ async function sendMessage() {
         ? (text ? text + "\n📷 Imagem anexada" : "📷 Imagem enviada para análise")
         : text;
 
+   const imagePreviewForChat = imageFile
+    ? URL.createObjectURL(imageFile)
+    : null;
+
     welcome.style.display = "none";
 
-    addMessage(displayText, "user");
+    addMessage(displayText, "user", true, imagePreviewForChat);
 
     input.value = "";
     setSendingState(true);
