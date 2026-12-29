@@ -573,8 +573,10 @@ input.addEventListener("keydown", event => {
         sendMessage();
     }
 
-   historyToggle.addEventListener("click", openHistory);
-
+historyToggle.addEventListener("click", () => {
+    alert("O botão de histórico está funcionando!");
+    openHistory();
+});
 historyClose.addEventListener("click", closeHistory);
 
 historyBackdrop.addEventListener("click", closeHistory);
