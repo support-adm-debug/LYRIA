@@ -217,6 +217,7 @@ function loadHistory() {
 ===================================== */
 
 function startNewConversation() {
+   clearSelectedImage();
     conversationId = createConversationId();
 
     currentConversation = {
@@ -243,6 +244,7 @@ function startNewConversation() {
 ===================================== */
 
 function openConversation(id) {
+   clearSelectedImage();
     const selected = conversations.find(
         item => item.id === id
     );
@@ -722,18 +724,7 @@ imageInput.addEventListener("change", () => {
 
 
 removeImageButton.addEventListener("click", () => {
-    selectedImage = null;
-
-    if (imagePreviewUrl) {
-        URL.revokeObjectURL(imagePreviewUrl);
-        imagePreviewUrl = null;
-    }
-
-    imagePreview.removeAttribute("src");
-    imagePreviewName.textContent = "";
-
-    imagePreviewContainer.hidden = true;
-    imageInput.value = "";
+    clearSelectedImage();
 
     console.log("Imagem removida.");
 });
