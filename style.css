@@ -254,6 +254,88 @@ main {
 }
 
 
+/* =====================================
+   PRÉ-VISUALIZAÇÃO DE IMAGEM
+===================================== */
+
+#image-preview-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 0 12px 10px;
+    padding: 10px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+#image-preview-container[hidden] {
+    display: none;
+}
+
+#image-preview {
+    width: 64px;
+    height: 64px;
+
+    object-fit: cover;
+
+    border-radius: 9px;
+    border: 1px solid var(--border);
+}
+
+#image-preview-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    min-width: 0;
+}
+
+#image-preview-name {
+    max-width: 180px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+#remove-image-button {
+    width: 30px;
+    height: 30px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--surface-light);
+    color: var(--text-muted);
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 20px;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+#remove-image-button:hover {
+    color: #ff7777;
+    border-color: #a64c4c;
+    background: #29191d;
+}
+
+
 /* =================================
    PAINEL DE HISTÓRICO
 ================================= */
