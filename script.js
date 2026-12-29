@@ -561,6 +561,8 @@ window.LYRIAHistory = {
 };
 
 
+
+
 /* =====================================
    EVENTOS
 ===================================== */
@@ -572,11 +574,15 @@ input.addEventListener("keydown", event => {
         event.preventDefault();
         sendMessage();
     }
+});
+
+/* EVENTOS DO HISTÓRICO */
 
 historyToggle.addEventListener("click", () => {
     alert("O botão de histórico está funcionando!");
     openHistory();
 });
+
 historyClose.addEventListener("click", closeHistory);
 
 historyBackdrop.addEventListener("click", closeHistory);
@@ -592,8 +598,7 @@ document.addEventListener("keydown", event => {
         closeHistory();
     }
 });
-   
-});
+
 
 /* =====================================
    INICIALIZAÇÃO
