@@ -52,6 +52,25 @@ let selectedImage = null;
 let imagePreviewUrl = null;
 
 /* =====================================
+   LIMPAR IMAGEM TEMPORÁRIA
+===================================== */
+
+function clearSelectedImage() {
+    selectedImage = null;
+
+    if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+        imagePreviewUrl = null;
+    }
+
+    imagePreview.removeAttribute("src");
+    imagePreviewName.textContent = "";
+
+    imagePreviewContainer.hidden = true;
+    imageInput.value = "";
+}
+
+/* =====================================
    ARMAZENAMENTO
 ===================================== */
 
