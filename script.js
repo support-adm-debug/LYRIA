@@ -228,6 +228,7 @@ function openConversation(id) {
    RENOMEAR CONVERSA
 ===================================== */
 
+
 function renameConversation(id, newTitle) {
     const selected = conversations.find(
         item => item.id === id
@@ -247,6 +248,8 @@ function renameConversation(id, newTitle) {
     selected.updatedAt = Date.now();
 
     saveConversations();
+    renderHistory();
+
     return true;
 }
 
@@ -254,17 +257,46 @@ function renameConversation(id, newTitle) {
    EXCLUIR CONVERSA
 ===================================== */
 
+
 function deleteConversation(id) {
-    conversations = conversations.filter(
-        item => item.id !== id
+    const selected = conversations.find(item => item.id === id);
+
+    if (!selected) {
+        return;
+    }
+
+    const confirmed = window.confirm(
+        "Deseja realmente excluir esta conversa?"
     );
 
+    if (!confirmed) {
+        return;
+    }
+
+    conversations = conversations.filter(item => item.id !== id);
+
     if (conversationId === id) {
-        startNewConversation();
+        if (conversations.length > 0) {
+            conversations.sort(
+                (a, b) => b.updatedAt - a.updatedAt
+            );
+
+            currentConversation = conversations[0];
+            conversationId = currentConversation.id;
+            history = currentConversation.messages;
+
+            loadHistory();
+            saveConversations();
+        } else {
+            startNewConversation();
+        }
     } else {
         saveConversations();
     }
+
+    renderHistory();
 }
+
 
 /* =====================================
    LIMPAR CONVERSA ATUAL
@@ -491,6 +523,7 @@ async function sendMessage() {
    PAINEL DE HISTÓRICO
 ===================================== */
 
+
 function renderHistory() {
     historyList.replaceChildren();
 
@@ -507,29 +540,68 @@ function renderHistory() {
     }
 
     ordered.forEach(item => {
-        const button = document.createElement("button");
+        const container = document.createElement("div");
+        container.className = "history-entry";
 
-        button.type = "button";
-        button.className = "history-item";
+        const openButton = document.createElement("button");
+        openButton.type = "button";
+        openButton.className = "history-item";
 
         if (item.id === conversationId) {
-            button.classList.add("active");
+            openButton.classList.add("active");
         }
 
         const title = document.createElement("span");
         title.className = "history-item-title";
         title.textContent = item.title || "Nova conversa";
 
-        button.appendChild(title);
+        openButton.appendChild(title);
 
-        button.addEventListener("click", () => {
+        openButton.addEventListener("click", () => {
             openConversation(item.id);
             closeHistory();
         });
 
-        historyList.appendChild(button);
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const renameButton = document.createElement("button");
+        renameButton.type = "button";
+        renameButton.className = "history-action";
+        renameButton.textContent = "✎";
+        renameButton.title = "Renomear conversa";
+
+        renameButton.addEventListener("click", () => {
+            const newTitle = window.prompt(
+                "Digite o novo nome da conversa:",
+                item.title
+            );
+
+            if (newTitle !== null) {
+                renameConversation(item.id, newTitle);
+            }
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "history-action delete";
+        deleteButton.textContent = "×";
+        deleteButton.title = "Excluir conversa";
+
+        deleteButton.addEventListener("click", () => {
+            deleteConversation(item.id);
+        });
+
+        actions.appendChild(renameButton);
+        actions.appendChild(deleteButton);
+
+        container.appendChild(openButton);
+        container.appendChild(actions);
+
+        historyList.appendChild(container);
     });
 }
+
 
 function openHistory() {
     renderHistory();
@@ -578,10 +650,7 @@ input.addEventListener("keydown", event => {
 
 /* EVENTOS DO HISTÓRICO */
 
-historyToggle.addEventListener("click", () => {
-    alert("O botão de histórico está funcionando!");
-    openHistory();
-});
+historyToggle.addEventListener("click", openHistory);
 
 historyClose.addEventListener("click", closeHistory);
 
