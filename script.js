@@ -100,13 +100,75 @@ function clearChat() {
     input.focus();
 }
 
-function formatMemory() {
+
+async function formatMemory() {
+    const confirmed = window.confirm(
+        "Deseja realmente apagar TODA a memória armazenada pela LYRIA? Esta ação não poderá ser desfeita."
+    );
+
+    if (!confirmed) {
+        addMessage(
+            "Formatação cancelada. Sua memória permanece intacta.",
+            "assistant",
+            false
+        );
+        return;
+    }
+
+    const apiKey = getApiKey();
+
+    if (!apiKey) {
+        return;
+    }
+
     addMessage(
-        "O comando foi reconhecido, mas ainda precisamos conectar a formatação ao armazenamento de memória.",
+        "Estou preparando a limpeza da minha memória...",
         "assistant",
         false
     );
+
+    try {
+        const response = await fetch(
+            LYRIA.endpoint.replace(/\/chat\/?$/, "/formatar"),
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + apiKey
+                },
+                body: JSON.stringify({
+                    confirmation: "APAGAR_TUDO"
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Não foi possível formatar a memória."
+            );
+        }
+
+        addMessage(
+            "Minha memória foi completamente formatada. Estou pronta para começar novamente.",
+            "assistant",
+            false
+        );
+
+        console.log("Memória formatada:", data);
+
+    } catch (error) {
+        addMessage(
+            "Não consegui formatar minha memória: " + error.message,
+            "assistant",
+            false
+        );
+
+        console.error("Erro ao formatar memória:", error);
+    }
 }
+
 
 function handleLocalCommand(text) {
     return window.LYRIACommands.execute(text, {
