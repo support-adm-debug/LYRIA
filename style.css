@@ -163,6 +163,16 @@ main {
     border-bottom-left-radius: 4px;
 }
 
+.message-image {
+    display: block;
+    max-width: 100%;
+    width: 280px;
+    max-height: 320px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
 /* CAMPO DE DIGITAÇÃO */
 
 #input-area {
