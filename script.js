@@ -10,6 +10,8 @@ const LYRIA = {
 
 const input = document.getElementById("user-input");
 const sendButton = document.getElementById("send-button");
+const imageInput = document.getElementById("image-input");
+const imageButton = document.getElementById("image-button");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
@@ -37,6 +39,13 @@ function createConversationId() {
     return "lyria-" + Date.now().toString(36) + "-" +
         Math.random().toString(36).slice(2);
 }
+
+/* =====================================
+   IMAGEM TEMPORÁRIA
+===================================== */
+
+let selectedImage = null;
+let imagePreviewUrl = null;
 
 /* =====================================
    ARMAZENAMENTO
@@ -646,6 +655,42 @@ window.LYRIAHistory = {
 /* =====================================
    EVENTOS
 ===================================== */
+
+/* EVENTOS DE IMAGEM */
+
+imageButton.addEventListener("click", () => {
+    imageInput.click();
+});
+
+imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+
+    if (!file) {
+        return;
+    }
+
+    if (!file.type.startsWith("image/")) {
+        alert("Selecione um arquivo de imagem válido.");
+        imageInput.value = "";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        alert("A imagem deve ter no máximo 10 MB.");
+        imageInput.value = "";
+        return;
+    }
+
+    selectedImage = file;
+
+    if (imagePreviewUrl) {
+        URL.revokeObjectURL(imagePreviewUrl);
+    }
+
+    imagePreviewUrl = URL.createObjectURL(file);
+
+    console.log("Imagem selecionada:", file.name);
+});
 
 sendButton.addEventListener("click", sendMessage);
 
