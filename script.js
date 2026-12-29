@@ -13,6 +13,13 @@ const sendButton = document.getElementById("send-button");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
+const historyToggle = document.getElementById("history-toggle");
+const historyPanel = document.getElementById("history-panel");
+const historyBackdrop = document.getElementById("history-backdrop");
+const historyClose = document.getElementById("history-close");
+const historyList = document.getElementById("history-list");
+const newChatButton = document.getElementById("new-chat-button");
+
 const STORAGE_KEY = "lyria_chat_history";
 const CONVERSATIONS_KEY = "lyria_conversations";
 const CONVERSATION_KEY = "lyria_conversation_id";
@@ -479,9 +486,68 @@ async function sendMessage() {
     }
 }
 
+
 /* =====================================
-   ACESSO AO HISTÓRICO PELA INTERFACE
+   PAINEL DE HISTÓRICO
 ===================================== */
+
+function renderHistory() {
+    historyList.replaceChildren();
+
+    const ordered = [...conversations].sort(
+        (a, b) => b.updatedAt - a.updatedAt
+    );
+
+    if (ordered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "Suas conversas aparecerão aqui.";
+        historyList.appendChild(empty);
+        return;
+    }
+
+    ordered.forEach(item => {
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "history-item";
+
+        if (item.id === conversationId) {
+            button.classList.add("active");
+        }
+
+        const title = document.createElement("span");
+        title.className = "history-item-title";
+        title.textContent = item.title || "Nova conversa";
+
+        button.appendChild(title);
+
+        button.addEventListener("click", () => {
+            openConversation(item.id);
+            closeHistory();
+        });
+
+        historyList.appendChild(button);
+    });
+}
+
+function openHistory() {
+    renderHistory();
+
+    historyPanel.hidden = false;
+    historyBackdrop.hidden = false;
+
+    historyPanel.setAttribute("aria-hidden", "false");
+    historyToggle.setAttribute("aria-expanded", "true");
+}
+
+function closeHistory() {
+    historyPanel.hidden = true;
+    historyBackdrop.hidden = true;
+
+    historyPanel.setAttribute("aria-hidden", "true");
+    historyToggle.setAttribute("aria-expanded", "false");
+}
 
 window.LYRIAHistory = {
     getAll: () => [...conversations]
@@ -490,8 +556,10 @@ window.LYRIAHistory = {
     open: openConversation,
     create: startNewConversation,
     rename: renameConversation,
-    delete: deleteConversation
+    delete: deleteConversation,
+    refresh: renderHistory
 };
+
 
 /* =====================================
    EVENTOS
@@ -504,6 +572,25 @@ input.addEventListener("keydown", event => {
         event.preventDefault();
         sendMessage();
     }
+
+   historyToggle.addEventListener("click", openHistory);
+
+historyClose.addEventListener("click", closeHistory);
+
+historyBackdrop.addEventListener("click", closeHistory);
+
+newChatButton.addEventListener("click", () => {
+    startNewConversation();
+    closeHistory();
+    renderHistory();
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !historyPanel.hidden) {
+        closeHistory();
+    }
+});
+   
 });
 
 /* =====================================
