@@ -177,6 +177,7 @@ function updateConversationTitle(text) {
    MENSAGENS
 ===================================== */
 
+
 function addMessage(text, sender, save = true, imageUrl = null) {
 function renderFormattedText(container, text) {
     const paragraphs = String(text).split(/\n{2,}/);
