@@ -593,4 +593,41 @@ main {
         width: 30px;
         height: 36px;
     }
+
+   
+/* =====================================
+   LYRIA — FORMATAÇÃO DAS MENSAGENS
+===================================== */
+
+.message-content {
+    width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.message-paragraph {
+    margin: 0 0 12px 0;
+    line-height: 1.65;
+    white-space: pre-wrap;
+}
+
+.message-paragraph:last-child {
+    margin-bottom: 0;
+}
+
+.message-paragraph strong {
+    font-weight: 700;
+}
+
+.message-paragraph em {
+    font-style: italic;
+}
+
+.message-paragraph code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: rgba(167, 123, 223, 0.15);
+    font-size: 0.9em;
+}
+
 }
