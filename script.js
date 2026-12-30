@@ -178,21 +178,86 @@ function updateConversationTitle(text) {
 ===================================== */
 
 function addMessage(text, sender, save = true, imageUrl = null) {
-    const message = document.createElement("div");
-    message.classList.add("message", sender);
-   
-    message.textContent = text;
+function renderFormattedText(container, text) {
+    const paragraphs = String(text).split(/\n{2,}/);
 
-if (imageUrl) {
-    const image = document.createElement("img");
-    image.src = imageUrl;
-    image.alt = "Imagem enviada";
-    image.classList.add("message-image");
-    message.appendChild(image);
+    paragraphs.forEach(paragraphText => {
+        const paragraph = document.createElement("p");
+        paragraph.classList.add("message-paragraph");
+
+        const lines = paragraphText.split("\n");
+
+        lines.forEach((line, index) => {
+            const regex = /(\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|`([^`\n]+)`)/g;
+
+            let lastIndex = 0;
+            let match;
+
+            while ((match = regex.exec(line)) !== null) {
+                paragraph.appendChild(
+                    document.createTextNode(
+                        line.slice(lastIndex, match.index)
+                    )
+                );
+
+                let element;
+
+                if (match[2] !== undefined) {
+                    element = document.createElement("strong");
+                    element.textContent = match[2];
+                } else if (match[3] !== undefined) {
+                    element = document.createElement("em");
+                    element.textContent = match[3];
+                } else {
+                    element = document.createElement("code");
+                    element.textContent = match[4];
+                }
+
+                paragraph.appendChild(element);
+                lastIndex = regex.lastIndex;
+            }
+
+            paragraph.appendChild(
+                document.createTextNode(line.slice(lastIndex))
+            );
+
+            if (index < lines.length - 1) {
+                paragraph.appendChild(
+                    document.createElement("br")
+                );
+            }
+        });
+
+        container.appendChild(paragraph);
+    });
 }
 
-messages.appendChild(message);
-   
+
+
+
+
+function addMessage(text, sender, save = true, imageUrl = null) {
+    const message = document.createElement("div");
+    message.classList.add("message", sender);
+
+    const content = document.createElement("div");
+    content.classList.add("message-content");
+
+    if (text) {
+        renderFormattedText(content, text);
+        message.appendChild(content);
+    }
+
+    if (imageUrl) {
+        const image = document.createElement("img");
+        image.src = imageUrl;
+        image.alt = "Imagem enviada";
+        image.classList.add("message-image");
+        message.appendChild(image);
+    }
+
+    messages.appendChild(message);
+
     messages.scrollTop = messages.scrollHeight;
 
     if (save) {
@@ -207,6 +272,7 @@ messages.appendChild(message);
 
     return message;
 }
+
 
 function loadHistory() {
     messages.replaceChildren();
