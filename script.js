@@ -930,3 +930,299 @@ loadHistory();
 saveConversations();
 
 console.log("LYRIA iniciada. Sistema de conversas conectado.");
+
+
+/* =====================================
+   LYRIA — NOTIFICAÇÕES PUSH
+===================================== */
+
+const VAPID_PUBLIC_KEY =
+    "BEEl0l9dOp7FEnIUILZRKXz2Nj7wYa2tg9HlkK2oWLN5PobPkJx9cemZMTQmod70C5ihJNK94-Ocizu-stNepkY";
+
+const PUSH_ENDPOINT =
+    "https://lyria-core.sangonomia-pk.workers.dev/push";
+
+const pushButton = document.getElementById("push-button");
+const pushTestButton = document.getElementById("push-test-button");
+
+let pushRegistration = null;
+let pushSubscription = null;
+
+
+/* CONVERTER CHAVE PÚBLICA */
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = atob(base64);
+
+    return Uint8Array.from(
+        [...rawData].map(char => char.charCodeAt(0))
+    );
+}
+
+
+/* ATUALIZAR INTERFACE */
+
+function updatePushInterface() {
+    const active = !!pushSubscription;
+
+    pushButton.textContent = active ? "♥" : "♡";
+
+    pushButton.title = active
+        ? "Desativar notificações"
+        : "Ativar notificações";
+
+    pushButton.setAttribute(
+        "aria-label",
+        pushButton.title
+    );
+
+    pushTestButton.hidden = !active;
+}
+
+
+/* REGISTRAR SERVICE WORKER */
+
+async function preparePushRegistration() {
+    if (!("serviceWorker" in navigator)) {
+        throw new Error(
+            "Este navegador não oferece suporte a notificações."
+        );
+    }
+
+    pushRegistration = await navigator.serviceWorker.register(
+        "./service-worker.js",
+        { scope: "./" }
+    );
+
+    await navigator.serviceWorker.ready;
+
+    pushSubscription =
+        await pushRegistration.pushManager.getSubscription();
+
+    updatePushInterface();
+
+    return pushRegistration;
+}
+
+
+/* ENVIAR REQUISIÇÃO AO WORKER */
+
+async function pushRequest(path, body, apiKey) {
+    const response = await fetch(
+        PUSH_ENDPOINT + path,
+        {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + apiKey
+            },
+
+            body: JSON.stringify(body)
+        }
+    );
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error(
+            "O servidor retornou uma resposta inválida."
+        );
+    }
+
+    if (!response.ok) {
+        if (response.status === 401) {
+            sessionStorage.removeItem(SESSION_KEY);
+        }
+
+        throw new Error(
+            data.error || "Não foi possível concluir a operação."
+        );
+    }
+
+    return data;
+}
+
+
+/* ATIVAR NOTIFICAÇÕES */
+
+async function activatePushNotifications() {
+    if (!("PushManager" in window) ||
+        !("Notification" in window)) {
+
+        throw new Error(
+            "Seu navegador não oferece suporte completo a notificações."
+        );
+    }
+
+    if (!window.isSecureContext) {
+        throw new Error(
+            "As notificações precisam de uma conexão segura HTTPS."
+        );
+    }
+
+    const apiKey = getApiKey();
+
+    if (!apiKey) return;
+
+    const permission = await Notification.requestPermission();
+
+    if (permission !== "granted") {
+        throw new Error(
+            "A permissão foi negada. Ative as notificações nas configurações do navegador."
+        );
+    }
+
+    const registration = await preparePushRegistration();
+
+    let subscription =
+        await registration.pushManager.getSubscription();
+
+    if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+
+            applicationServerKey:
+                urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+    }
+
+    try {
+        await pushRequest(
+            "/subscribe",
+            { subscription: subscription.toJSON() },
+            apiKey
+        );
+    } catch (error) {
+        if (!pushSubscription) {
+            await subscription.unsubscribe();
+        }
+
+        throw error;
+    }
+
+    pushSubscription = subscription;
+
+    updatePushInterface();
+
+    alert(
+        "Notificações ativadas! A LYRIA já pode enviar mensagens para este dispositivo. 💜"
+    );
+}
+
+
+/* DESATIVAR NOTIFICAÇÕES */
+
+async function deactivatePushNotifications() {
+    const apiKey = getApiKey();
+
+    if (!apiKey) return;
+
+    if (!pushSubscription) return;
+
+    await pushRequest(
+        "/unsubscribe",
+        { endpoint: pushSubscription.endpoint },
+        apiKey
+    );
+
+    await pushSubscription.unsubscribe();
+
+    pushSubscription = null;
+
+    updatePushInterface();
+
+    alert("Notificações desativadas.");
+}
+
+
+/* TESTAR NOTIFICAÇÃO */
+
+async function testPushNotification() {
+    const apiKey = getApiKey();
+
+    if (!apiKey) return;
+
+    pushTestButton.disabled = true;
+
+    try {
+        const data = await pushRequest(
+            "/test",
+            {},
+            apiKey
+        );
+
+        if (Number(data.sent) > 0) {
+            alert(
+                "Teste enviado! Verifique se a notificação chegou ao seu dispositivo. 💜"
+            );
+        } else {
+            throw new Error(
+                "O servidor não confirmou nenhum envio. Enviados: " +
+                (data.sent ?? 0) +
+                ". Falhas: " +
+                (data.failed ?? "não informado")
+            );
+        }
+
+    } finally {
+        pushTestButton.disabled = false;
+    }
+}
+
+
+/* EVENTOS */
+
+pushButton.addEventListener("click", async () => {
+    pushButton.disabled = true;
+
+    try {
+        if (pushSubscription) {
+            await deactivatePushNotifications();
+        } else {
+            await activatePushNotifications();
+        }
+
+    } catch (error) {
+        alert("LYRIA: " + error.message);
+
+        console.error(
+            "Erro nas notificações:",
+            error
+        );
+
+    } finally {
+        pushButton.disabled = false;
+    }
+});
+
+
+pushTestButton.addEventListener("click", async () => {
+    try {
+        await testPushNotification();
+
+    } catch (error) {
+        alert("Erro no teste: " + error.message);
+
+        console.error(error);
+    }
+});
+
+
+/* INICIALIZAÇÃO */
+
+preparePushRegistration()
+    .catch(error => {
+        console.error(
+            "Não foi possível preparar as notificações:",
+            error
+        );
+    });
