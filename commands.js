@@ -19,6 +19,20 @@ window.LYRIACommands = {
             command: "/ajuda",
             description: "Mostrar comandos disponíveis"
         }
+       
+{
+    command: "/lembrar",
+    description: "Guardar uma lembrança permanente"
+},
+{
+    command: "/memorias",
+    description: "Consultar lembranças armazenadas"
+},
+{
+    command: "/esquecer",
+    description: "Apagar uma lembrança específica"
+}
+
     ],
 
     execute(rawText, actions) {
@@ -28,6 +42,16 @@ window.LYRIACommands = {
         if (!command.startsWith("/")) {
             return false;
         }
+
+       
+if (
+    command === "/memorias" ||
+    command.startsWith("/lembrar ") ||
+    command.startsWith("/esquecer ")
+) {
+    return false;
+}
+       
 
         switch (command) {
 
