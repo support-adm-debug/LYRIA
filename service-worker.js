@@ -7,7 +7,9 @@ self.addEventListener("push", event => {
     } catch {
         data = {
             title: "LYRIA",
-            body: event.data ? event.data.text() : "Tenho uma mensagem para você. 💜"
+            body: event.data
+                ? event.data.text()
+                : "Tenho uma mensagem para você. 💜"
         };
     }
 
@@ -15,10 +17,11 @@ self.addEventListener("push", event => {
 
     const options = {
         body: data.body || "Tenho uma mensagem para você. 💜",
-        icon: "./icon-192.png",
-        badge: "./icon-192.png",
+
         tag: "lyria-notification",
+
         renotify: true,
+
         data: {
             url: data.url || "./"
         }
@@ -28,6 +31,7 @@ self.addEventListener("push", event => {
         self.registration.showNotification(title, options)
     );
 });
+
 
 self.addEventListener("notificationclick", event => {
     event.notification.close();
@@ -44,7 +48,9 @@ self.addEventListener("notificationclick", event => {
         }).then(windowClients => {
             for (const client of windowClients) {
                 if (client.url.startsWith(self.registration.scope)) {
-                    return client.focus().then(() => client.navigate(target));
+                    return client.focus().then(() => {
+                        return client.navigate(target);
+                    });
                 }
             }
 
