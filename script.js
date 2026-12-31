@@ -887,12 +887,14 @@ sendButton.addEventListener("click", () => {
     console.log("LYRIA: botão de envio acionado");
 });
 
+
 input.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
         event.preventDefault();
         sendMessage();
     }
 });
+
 
 /* EVENTOS DO HISTÓRICO */
 
