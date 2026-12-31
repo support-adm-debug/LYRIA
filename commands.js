@@ -16,9 +16,9 @@ window.LYRIACommands = {
             description: "Limpar conversa atual"
         },
         {
-            command: "/ajuda",
-            description: "Mostrar comandos disponíveis"
-        }
+    command: "/ajuda",
+    description: "Mostrar comandos disponíveis"
+},
        
 {
     command: "/lembrar",
