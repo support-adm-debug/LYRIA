@@ -645,3 +645,53 @@ main {
     background: rgba(167, 123, 223, 0.15);
     font-size: 0.9em;
 }
+
+
+/* =====================================
+   LYRIA — NOTIFICAÇÕES
+===================================== */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+#push-button,
+#push-test-button {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--surface-light);
+    color: var(--primary);
+
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    font-size: 21px;
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+#push-button:hover,
+#push-test-button:hover {
+    background: rgba(67, 48, 96, 0.58);
+    border-color: var(--primary);
+    color: var(--primary-hover);
+}
+
+#push-button:disabled,
+#push-test-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#push-test-button[hidden] {
+    display: none;
+}
+
