@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LYRIA — Gerador VAPID</title>
+</head>
+<body>
+<h2>LYRIA — Gerador de chaves</h2>
+<p>As chaves serão geradas neste navegador.</p>
+<button id="gerar">Gerar chaves VAPID</button>
+<pre id="resultado"></pre>
+
+<script>
+function dec(s) {
+  return Uint8Array.from(
+    atob(s.replace(/-/g, "+").replace(/_/g, "/")),
+    c => c.charCodeAt(0)
+  );
+}
+
+function enc(bytes) {
+  let s = "";
+  bytes.forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g, "-")
+    .replace(/\//g, "_").replace(/=+$/, "");
+}
+
+document.getElementById("gerar").onclick = async () => {
+  const par = await crypto.subtle.generateKey(
+    { name: "ECDSA", namedCurve: "P-256" },
+    true,
+    ["sign", "verify"]
+  );
+
+  const pub = await crypto.subtle.exportKey("jwk", par.publicKey);
+  const priv = await crypto.subtle.exportKey("jwk", par.privateKey);
+
+  const ponto = new Uint8Array([
+    4, ...dec(pub.x), ...dec(pub.y)
+  ]);
+
+  document.getElementById("resultado").textContent =
+    "VAPID_PUBLIC_KEY:\n" + enc(ponto) +
+    "\n\nVAPID_PRIVATE_KEY:\n" + priv.d +
+    "\n\nVAPID_SUBJECT:\nhttps://support-adm-debug.github.io/LYRIA/";
+};
+</script>
+</body>
+</html>
