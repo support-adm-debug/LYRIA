@@ -555,12 +555,16 @@ async function sendMessage() {
         return;
     }
 
-    // COMANDOS LOCAIS
-    if (text.startsWith("/") && !imageFile) {
+
+// COMANDOS LOCAIS
+if (text.startsWith("/") && !imageFile) {
+    const handled = handleLocalCommand(text);
+
+    if (handled) {
         input.value = "";
-        handleLocalCommand(text);
         return;
     }
+}
 
     // VALIDAR FORMATO DA IMAGEM
     if (imageFile) {
