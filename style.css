@@ -4,14 +4,14 @@
 ================================= */
 
 :root {
-    --background: #09090d;
-    --surface: #111116;
-    --surface-light: #191820;
-    --border: #292632;
-    --primary: #a77bdf;
-    --primary-hover: #bb94ed;
+    --background: #0b0c16;
+    --surface: rgba(22, 21, 39, 0.88);
+    --surface-light: rgba(39, 35, 61, 0.82);
+    --border: rgba(126, 105, 171, 0.25);
+    --primary: #ad8be8;
+    --primary-hover: #c5a5f2;
     --text: #f2eff7;
-    --text-muted: #96919f;
+    --text-muted: #aaa4bd;
 }
 
 * {
@@ -34,7 +34,7 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: var(--background);
+    background: radial-gradient(ellipse at 14% 12%, rgba(103, 66, 158, 0.30) 0%, transparent 47%), radial-gradient(ellipse at 88% 28%, rgba(57, 72, 142, 0.25) 0%, transparent 46%), radial-gradient(ellipse at 52% 100%, rgba(94, 55, 137, 0.22) 0%, transparent 52%), linear-gradient(135deg, #0b0c18 0%, #111022 48%, #090c17 100%);
     color: var(--text);
     font-family: Arial, sans-serif;
 }
@@ -50,7 +50,7 @@ header {
     justify-content: space-between;
     padding: 0 25px;
     border-bottom: 1px solid var(--border);
-    background: rgba(17, 17, 22, 0.92);
+    background: rgba(20, 19, 35, 0.82); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
 }
 
 .header-brand {
@@ -148,15 +148,17 @@ main {
 }
 
 .message.user {
-    background: #292033;
+    background: rgba(63, 47, 91, 0.72);
     color: #ffffff;
     margin-left: auto;
-    border: 1px solid #40304f;
+    border: 1px solid rgba(160, 126, 207, 0.30);
     border-bottom-right-radius: 4px;
 }
 
 .message.assistant {
-    background: var(--surface);
+    background: rgba(25, 23, 43, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     color: var(--text);
     margin-right: auto;
     border: 1px solid var(--border);
@@ -181,7 +183,9 @@ main {
     width: 100%;
     min-width: 0;
     padding: 12px;
-    background: var(--surface);
+    background: rgba(25, 23, 43, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid var(--border);
     border-radius: 16px;
     transition: border-color 0.2s ease;
@@ -260,7 +264,7 @@ main {
 
 #image-button:hover {
     color: var(--primary-hover);
-    background: #241c2e;
+    background: rgba(67, 48, 96, 0.58);
     border-color: #75569a;
 }
 
@@ -383,7 +387,9 @@ main {
     display: flex;
     flex-direction: column;
     padding: 22px 17px;
-    background: var(--surface);
+    background: rgba(23, 21, 40, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-left: 1px solid var(--border);
     box-shadow: -10px 0 35px rgba(0, 0, 0, 0.3);
     transform: translateX(0);
@@ -417,9 +423,9 @@ main {
     width: 100%;
     padding: 13px;
     margin-bottom: 18px;
-    border: 1px solid #59416f;
+    border: 1px solid rgba(151, 116, 194, 0.48);
     border-radius: 11px;
-    background: #292033;
+    background: rgba(63, 47, 91, 0.72);
     color: var(--text);
     font-size: 14px;
     text-align: left;
@@ -428,7 +434,7 @@ main {
 }
 
 #new-chat-button:hover {
-    background: #382747;
+    background: rgba(81, 59, 112, 0.78);
 }
 
 #history-list {
@@ -470,7 +476,7 @@ main {
 
 .history-item.active {
     border-color: var(--primary);
-    background: #241c2e;
+    background: rgba(67, 48, 96, 0.58);
 }
 
 .history-item-title {
@@ -558,7 +564,7 @@ main {
 
 #messages::-webkit-scrollbar-thumb,
 #history-list::-webkit-scrollbar-thumb {
-    background: #494052;
+    background: rgba(137, 113, 168, 0.65);
     border-radius: 10px;
 }
 
@@ -603,8 +609,8 @@ main {
         width: 30px;
         height: 36px;
     }
-    
-    
+}
+
 /* =====================================
    LYRIA — FORMATAÇÃO DAS MENSAGENS
 ===================================== */
@@ -638,6 +644,4 @@ main {
     border-radius: 4px;
     background: rgba(167, 123, 223, 0.15);
     font-size: 0.9em;
-}
-
 }
