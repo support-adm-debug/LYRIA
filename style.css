@@ -191,16 +191,26 @@ main {
     border-color: #75569a;
 }
 
+
+
 #user-input {
     flex: 1;
     min-width: 0;
+    min-height: 42px;
+    max-height: 150px;
+    resize: none;
+    overflow-y: auto;
     background: transparent;
     border: none;
     outline: none;
     color: var(--text);
     font-size: 15px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
     padding: 8px;
 }
+
+       
 
 #user-input::placeholder {
     color: #77717f;
